@@ -54,25 +54,25 @@ results = reconcile(orders, payments)
 def print_report(results):
 
     print("\033[34m  === RECONCILEHUB REPORT ===\033[0m")
-    i = 0
-    a = 0
+    correct_payments = 0
+    problematic_payments = 0
     differences = 0
     for result in results:
         if result["status"] == "OK":
             print("\033[32mORDER ", result["order_id"], result["status"], "| DIFFERENCE:", result["difference"],"\033[0m")
-            i += 1
+            correct_payments += 1
         elif result["status"] in ("OVERPAID", "UNDERPAID"):
             print("\033[33mORDER ", result["order_id"], result["status"], "| DIFFERENCE:", result["difference"], "\033[0m")
-            a += 1
+            problematic_payments += 1
         else:
             print("\033[31mORDER ", result["order_id"], result["status"], "| DIFFERENCE:", result["difference"], "\033[0m")
-            a += 1
+            problematic_payments += 1
         differences += result["difference"]
 
     print("___________________")
     print("TOTAL ORDERS: ", len(results))
-    print("CORRECT PAYMENT: ", i)
-    print("PROBLEMATIC ORDERS: ", a)
+    print("CORRECT PAYMENT: ", correct_payments)
+    print("PROBLEMATIC ORDERS: ", problematic_payments)
     print("TOTAL DISCREPANCIES: ", differences)
 
 print_report(results)
