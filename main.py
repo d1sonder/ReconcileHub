@@ -74,7 +74,7 @@ def print_report(results):
     print("CORRECT PAYMENT: ", correct_payments)
     print("PROBLEMATIC ORDERS: ", problematic_payments)
     print("TOTAL DISCREPANCIES: ", differences)
-
+    print("PAYMENT SUCCESS RATE: ", correct_payments/len(results)*100,"%")
 print_report(results)
 
 
