@@ -51,30 +51,44 @@ def reconcile(orders, payments):
     return results
 
 results = reconcile(orders, payments)
-def print_report(results):
 
-    print("\033[34m  === RECONCILEHUB REPORT ===\033[0m")
-    correct_payments = 0
-    problematic_payments = 0
-    differences = 0
+def calculate_statistics(results):
+    statistics = {
+        "TOTAL_ORDERS" : len(results),
+        "CORRECT_PAYMENT" : 0,
+        "PROBLEMATIC_ORDERS" : 0,
+        "TOTAL_DISCREPANCIES" : 0,
+        "PAYMENT_SUCCESS_RATE (%)" : 0,
+    }
     for result in results:
         if result["status"] == "OK":
-            print("\033[32mORDER ", result["order_id"], result["status"], "| DIFFERENCE:", result["difference"],"\033[0m")
-            correct_payments += 1
-        elif result["status"] in ("OVERPAID", "UNDERPAID"):
-            print("\033[33mORDER ", result["order_id"], result["status"], "| DIFFERENCE:", result["difference"], "\033[0m")
-            problematic_payments += 1
+            statistics["CORRECT_PAYMENT"] += 1
         else:
-            print("\033[31mORDER ", result["order_id"], result["status"], "| DIFFERENCE:", result["difference"], "\033[0m")
-            problematic_payments += 1
-        differences += result["difference"]
+            statistics["PROBLEMATIC_ORDERS"] += 1
+        statistics["TOTAL_DISCREPANCIES"] += result["difference"]
+    if len(results) > 0:
+        statistics["PAYMENT_SUCCESS_RATE (%)"] = round(statistics["CORRECT_PAYMENT"]/len(results)*100,1)  
+    return statistics
 
-    print("___________________")
-    print("TOTAL ORDERS: ", len(results))
-    print("CORRECT PAYMENT: ", correct_payments)
-    print("PROBLEMATIC ORDERS: ", problematic_payments)
-    print("TOTAL DISCREPANCIES: ", differences)
-    print("PAYMENT SUCCESS RATE: ", correct_payments/len(results)*100,"%")
-print_report(results)
+statistics = calculate_statistics(results)
+
+def print_report(results, statistics):
+    print("\033[34m  === RECONCILEHUB REPORT ===\033[0m")
+
+    color = ""
+    color_end = "\033[0m"
+
+    for result in results:
+        if result["status"] == "OK":
+            color = "\033[32mORDER"
+        elif result["status"] in ("OVERPAID", "UNDERPAID"):
+            color = "\033[33mORDER"
+        else:
+            color = "\033[31mORDER"
+        print(color, result["order_id"], result["status"], "| DIFFERENCE:", result["difference"],color_end)
+    print("__________________")
+    for key, value in statistics.items():
+        print(f"{key}: {value}")
+print_report(results, statistics)
 
 
